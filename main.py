@@ -1,7 +1,6 @@
 import wave
-import math
 
-WAVE_FILE_HEADER_SIZE = 44
+WAVE_FILE_HEADER_SIZE = 11
 NUMBER_OF_SLICES = 16
 
 class audioSlicer:
@@ -11,9 +10,15 @@ class audioSlicer:
 
         self.audio_file_original = wave.open(self.file_path, 'rb')
         self.audio_original_parameters = self.audio_file_original.getparams()
+        print(self.audio_original_parameters)
         self.frames_total_number = self.audio_file_original.getnframes()
         self.data_frames_total_number = self.frames_total_number - WAVE_FILE_HEADER_SIZE
         self.header_frames = self.audio_file_original.readframes(WAVE_FILE_HEADER_SIZE)
+
+    def loopThroughData(self):
+        for i in range(self.data_frames_total_number):
+            frame = self.audio_file_original.readframes(1)
+            print(frame)
     
     def getFileName(self, file_path):
         return file_path.split('.')[0]
@@ -35,7 +40,7 @@ class audioSlicer:
             self.audio_file_altered.close()
 
     def setSpeedPercentage(self, factor):       
-        self.audio_file_altered = wave.open(f'{self.getFileName(self.file_path)}_{factor}%.wav', 'wb')
+        self.audio_file_altered = wave.open(f'{self.getFileName(self.file_path)}_{format(factor, '.2f')}%.wav', 'wb')
         self.audio_file_altered.setparams(self.audio_original_parameters)
         self.audio_file_altered.writeframes(self.header_frames)
 
@@ -71,11 +76,32 @@ class audioSlicer:
                 self.audio_file_altered.writeframes(frame)
                 frame_counter += 1.0
 
+    def getDuration(self):
+        return self.audio_file_original.getnframes() / self.audio_file_original.getframerate()
+
+    def getBpm(self, tab_number = 2):
+        return 60 / (self.getDuration() / (tab_number * 4))
+
+    def getStretchRatio(self, start_bpm, goal_bpm):
+        return goal_bpm / (start_bpm * 0.01)
+
 if __name__ == "__main__":
     print("Start")
-    original_sample = audioSlicer(file_path = 'action.wav')
-    #original_sample.setSpeedPercentage(177.2)
-    original_sample.slice(5)
+
+    original_sample = audioSlicer(file_path = 'break_04_104.06%.wav')
+    #original_sample.loopThroughData()
+    #original_sample.setSpeedPercentage(77.2)
+
+    """stretch sample of unknown bpm"""
+    #original_sample.setSpeedPercentage(original_sample.getStretchRatio(original_sample.getBpm(2), goal_bpm = 177))
+
+    """slice sample into 16 sub-samples"""
+    original_sample.slice(16)
+
+    #print(original_sample.audio_file_original.getparams())
+    #print(original_sample.calculateBpm())
+    #print(original_sample.getStretchRatio(start_bpm = original_sample.calculateBpm(), goal_bpm = 200))
     print("End")
 
     original_sample.audio_file_original.close()
+

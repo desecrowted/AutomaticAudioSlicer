@@ -1,6 +1,6 @@
 a python script for automatically slicing and exporting a wave file into equally sized wave files
 
-currently working functions are:
+relevant working functions are:
 
 * setSpeedPercentage()
     either slows down or speeds up the audio file
@@ -13,3 +13,19 @@ currently working functions are:
 
     arguments:
         int amount: number of slices
+
+* getDuration()
+    returns the audio file's duration in seconds
+
+* getBpm()
+    returns number of beats per minute
+
+    arguments:
+        int tab_number: number of tabs in the sample
+
+* getStretchRatio()
+    returns the ratio needed to stretch the sample to the desired bpm
+
+    arguments:
+        float / int start_bpm: bpm of the original sample
+        float / int goal_bpm: bpm the sample should be stretched to
