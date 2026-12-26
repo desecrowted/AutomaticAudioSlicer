@@ -1,4 +1,5 @@
 import wave
+import os
 
 WAVE_FILE_HEADER_SIZE = 11
 NUMBER_OF_SLICES = 16
@@ -14,14 +15,15 @@ class audioSlicer:
         self.frames_total_number = self.audio_file_original.getnframes()
         self.data_frames_total_number = self.frames_total_number - WAVE_FILE_HEADER_SIZE
         self.header_frames = self.audio_file_original.readframes(WAVE_FILE_HEADER_SIZE)
+        self.location = os.getcwd()
 
     def loopThroughData(self):
         for i in range(self.data_frames_total_number):
             frame = self.audio_file_original.readframes(1)
             print(frame)
     
-    def getFileName(self, file_path):
-        return file_path.split('.')[0]
+    def getFileName(self):
+        return self.file_path.split('.')[0]
 
     def getFrameStep(self, x):
         return (1 / x) * 100
@@ -29,8 +31,12 @@ class audioSlicer:
     def slice(self, amount):
         data_frames_per_slice = self.data_frames_total_number // amount
 
+        folder_location = f"{self.location}/{self.getFileName()}"
+        try: os.mkdir(folder_location)
+        except: pass
+
         for slice in range(amount):
-            self.audio_file_altered = wave.open(f'{self.getFileName(self.file_path)}_slice_{slice + 1}.wav', 'wb')
+            self.audio_file_altered = wave.open(f'{folder_location}/{self.getFileName()}_slice_{slice + 1}.wav', 'wb')
             self.audio_file_altered.setparams(self.audio_original_parameters)
             self.audio_file_altered.writeframes(self.header_frames)
 
@@ -40,7 +46,7 @@ class audioSlicer:
             self.audio_file_altered.close()
 
     def setSpeedPercentage(self, factor):       
-        self.audio_file_altered = wave.open(f'{self.getFileName(self.file_path)}_{format(factor, '.2f')}%.wav', 'wb')
+        self.audio_file_altered = wave.open(f'{self.getFileName()}_{format(factor, '.2f')}%.wav', 'wb')
         self.audio_file_altered.setparams(self.audio_original_parameters)
         self.audio_file_altered.writeframes(self.header_frames)
 
@@ -88,15 +94,19 @@ class audioSlicer:
 if __name__ == "__main__":
     print("Start")
 
-    original_sample = audioSlicer(file_path = 'break_04_104.06%.wav')
+    #original_sample = audioSlicer(file_path = "cw_amen12_137.wav")
+    original_sample = audioSlicer(file_path = "cw_amen04_170.wav")
     #original_sample.loopThroughData()
     #original_sample.setSpeedPercentage(77.2)
 
     """stretch sample of unknown bpm"""
     #original_sample.setSpeedPercentage(original_sample.getStretchRatio(original_sample.getBpm(2), goal_bpm = 177))
+    #original_sample.setSpeedPercentage(original_sample.getStretchRatio(original_sample.getBpm(2), goal_bpm = 178))
+    original_sample.setSpeedPercentage(original_sample.getStretchRatio(start_bpm=170, goal_bpm = 138))
+
 
     """slice sample into 16 sub-samples"""
-    original_sample.slice(16)
+    #original_sample.slice(16)
 
     #print(original_sample.audio_file_original.getparams())
     #print(original_sample.calculateBpm())
